@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: memecreator_sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrong@Passw0rd
+      - MSSQL_PID=Express
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - memecreator_network
+
+  backend:
+    build:
+      context: ./backend/MemeCreator.API
+      dockerfile: Dockerfile
+    container_name: memecreator_backend
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=MemeCreatorDB;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=true;
+    ports:
+      - "5000:80"
+    depends_on:
+      - sqlserver
+    networks:
+      - memecreator_network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: memecreator_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - memecreator_network
+    restart: unless-stopped
+
+volumes:
+  sqlserver_data:
+
+networks:
+  memecreator_network:
+    driver: bridge

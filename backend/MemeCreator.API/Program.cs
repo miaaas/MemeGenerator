@@ -9,10 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllers(); 
 builder.Services.AddEndpointsApiExplorer(); 
-builder.Services.AddSwaggerGen(); 
-
-// Add logging
-builder.Logging.AddConsole();
+builder.Services.AddSwaggerGen();
 
 // Add Entity Framework
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -24,16 +21,6 @@ builder.Services.AddScoped<MemeCreator.API.Services.Core.IFontService, MemeCreat
 builder.Services.AddScoped<MemeCreator.API.Services.Core.ITextOverlayService, MemeCreator.API.Services.Core.TextOverlayService>();
 builder.Services.AddScoped<MemeCreator.API.Services.Core.IWatermarkService, MemeCreator.API.Services.Core.WatermarkService>();
 
-// Add CORS
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowReactApp", policy =>
-    {
-        policy.WithOrigins("http://localhost:3000")
-              .AllowAnyHeader()
-              .AllowAnyMethod();
-    });
-});
 
 // Configure request size limits
 builder.Services.Configure<IISServerOptions>(options =>
@@ -65,7 +52,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseCors("AllowReactApp");
 app.UseAuthorization();
 app.MapControllers();
 

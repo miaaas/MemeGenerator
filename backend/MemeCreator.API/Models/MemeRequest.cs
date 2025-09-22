@@ -13,7 +13,7 @@ namespace MemeCreator.API.Models
         public int FontSize { get; set; } = 48;
         public string TextColor { get; set; } = "#FFFFFF";
         public string StrokeColor { get; set; } = "#000000";
-        public int StrokeWidth { get; set; } = 2;
+        public int StrokeWidth { get; set; } = 4;
         public string TextAlign { get; set; } = "center";
         public int Padding { get; set; } = 20;
         public bool AllCaps { get; set; } = false;

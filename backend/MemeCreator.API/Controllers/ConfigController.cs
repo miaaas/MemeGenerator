@@ -110,7 +110,7 @@ namespace MemeCreator.API.Controllers
 
                 await _context.SaveChangesAsync();
 
-                return NoContent();
+                return Ok(existingConfig);
             }
             catch (Exception ex)
             {

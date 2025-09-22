@@ -10,12 +10,10 @@ namespace MemeCreator.API.Services.Core
     public class TextOverlayService : ITextOverlayService
     {
         private readonly IFontService _fontService;
-        private readonly ILogger<TextOverlayService> _logger;
 
-        public TextOverlayService(IFontService fontService, ILogger<TextOverlayService> logger)
+        public TextOverlayService(IFontService fontService)
         {
             _fontService = fontService;
-            _logger = logger;
         }
 
         public async Task DrawTextOverlaysAsync(Image image, MemeConfiguration config, float scale)
@@ -24,13 +22,10 @@ namespace MemeCreator.API.Services.Core
             var scaledPadding = (int)(config.Padding * scale);
             var scaledStrokeWidth = (int)(config.StrokeWidth * scale);
 
-            _logger.LogInformation($"Drawing text with font: {config.FontFamily}, size: {scaledFontSize}");
-
             var font = _fontService.GetFont(config.FontFamily, scaledFontSize);
             var textColor = ParseColor(config.TextColor);
             var strokeColor = ParseColor(config.StrokeColor);
 
-            // Draw top text
             if (!string.IsNullOrEmpty(config.TopText))
             {
                 var topText = config.AllCaps ? config.TopText.ToUpper() : config.TopText;
@@ -38,7 +33,6 @@ namespace MemeCreator.API.Services.Core
                     scaledPadding, true, config.TextAlign);
             }
 
-            // Draw bottom text
             if (!string.IsNullOrEmpty(config.BottomText))
             {
                 var bottomText = config.AllCaps ? config.BottomText.ToUpper() : config.BottomText;
@@ -53,29 +47,36 @@ namespace MemeCreator.API.Services.Core
             var textOptions = new RichTextOptions(font)
             {
                 HorizontalAlignment = GetHorizontalAlignment(textAlign),
-                VerticalAlignment = isTop ? VerticalAlignment.Top : VerticalAlignment.Bottom,
+                VerticalAlignment = VerticalAlignment.Center,
                 Origin = new PointF(image.Width / 2f, isTop ? padding : image.Height - padding),
-                WrappingLength = image.Width - (padding * 2)
+                WrappingLength = image.Width - (2 * padding)
             };
 
-            // Draw stroke
             if (strokeWidth > 0)
             {
-                for (int x = -strokeWidth; x <= strokeWidth; x++)
+                var textSize = TextMeasurer.MeasureAdvance(text, textOptions);
+                var widthPadding = strokeWidth;
+                var heightPadding = font.Size / 4;
+                
+                var backgroundRect = new RectangleF(
+                    textOptions.Origin.X - textSize.Width / 2 - widthPadding,
+                    textOptions.Origin.Y - textSize.Height / 2 - heightPadding,
+                    textSize.Width + (widthPadding * 2),
+                    textSize.Height + (heightPadding * 2)
+                );
+                
+                if (textAlign?.ToLower() == "left")
                 {
-                    for (int y = -strokeWidth; y <= strokeWidth; y++)
-                    {
-                        if (x != 0 || y != 0)
-                        {
-                            var strokeOptions = textOptions;
-                            strokeOptions.Origin = new PointF(textOptions.Origin.X + x, textOptions.Origin.Y + y);
-                            image.Mutate(ctx => ctx.DrawText(strokeOptions, text, strokeColor));
-                        }
-                    }
+                    backgroundRect.X = textOptions.Origin.X - widthPadding;
                 }
+                else if (textAlign?.ToLower() == "right")
+                {
+                    backgroundRect.X = textOptions.Origin.X - textSize.Width - widthPadding;
+                }
+                
+                image.Mutate(ctx => ctx.Fill(strokeColor, backgroundRect));
             }
 
-            // Draw text
             image.Mutate(ctx => ctx.DrawText(textOptions, text, textColor));
         }
 

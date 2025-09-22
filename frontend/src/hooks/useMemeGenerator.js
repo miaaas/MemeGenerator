@@ -16,7 +16,7 @@ export const useMemeGenerator = () => {
     fontSize: 48,
     textColor: '#FFFFFF',
     strokeColor: '#000000',
-    strokeWidth: 2,
+    strokeWidth: 4,
     textAlign: 'center',
     padding: 20,
     allCaps: true,
@@ -43,7 +43,6 @@ export const useMemeGenerator = () => {
   const watermarkPositions = [
     'top-left', 'top-right', 'bottom-left', 'bottom-right'
   ];
-
 
   const generatePreview = async (imageData) => {
     if (!imageData) return;

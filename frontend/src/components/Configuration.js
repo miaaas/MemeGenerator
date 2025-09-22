@@ -87,7 +87,7 @@ const Configuration = ({
           <input
             type="range"
             min="0"
-            max="10"
+            max="40"
             value={config.strokeWidth}
             onChange={(e) => onConfigChange('strokeWidth', parseInt(e.target.value))}
           />

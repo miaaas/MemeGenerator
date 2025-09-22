@@ -9,16 +9,13 @@ namespace MemeCreator.API.Services
     {
         private readonly ITextOverlayService _textOverlayService;
         private readonly IWatermarkService _watermarkService;
-        private readonly ILogger<ImageProcessingService> _logger;
 
         public ImageProcessingService(
             ITextOverlayService textOverlayService,
-            IWatermarkService watermarkService,
-            ILogger<ImageProcessingService> logger)
+            IWatermarkService watermarkService)
         {
             _textOverlayService = textOverlayService;
             _watermarkService = watermarkService;
-            _logger = logger;
         }
 
         public async Task<byte[]> GenerateMemeAsync(MemeRequest request)

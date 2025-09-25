@@ -10,7 +10,6 @@ const Preview = ({ previewImage, loading, image }) => {
       if (!ticking) {
         requestAnimationFrame(() => {
           if (previewRef.current) {
-            const rect = previewRef.current.getBoundingClientRect();
             const uploadArea = document.querySelector('.upload-area');
             
             if (uploadArea) {

@@ -65,11 +65,11 @@ namespace MemeCreator.API.Services.Core
                     textSize.Height + (heightPadding * 2)
                 );
                 
-                if (textAlign?.ToLower() == "left")
+                if (textAlign?.ToLower() == "right")
                 {
                     backgroundRect.X = textOptions.Origin.X - widthPadding;
                 }
-                else if (textAlign?.ToLower() == "right")
+                else if (textAlign?.ToLower() == "left")
                 {
                     backgroundRect.X = textOptions.Origin.X - textSize.Width - widthPadding;
                 }
@@ -84,8 +84,8 @@ namespace MemeCreator.API.Services.Core
         {
             return textAlign?.ToLower() switch
             {
-                "left" => HorizontalAlignment.Left,
-                "right" => HorizontalAlignment.Right,
+                "right" => HorizontalAlignment.Left,
+                "left" => HorizontalAlignment.Right,
                 _ => HorizontalAlignment.Center
             };
         }

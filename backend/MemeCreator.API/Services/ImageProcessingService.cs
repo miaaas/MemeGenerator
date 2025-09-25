@@ -33,7 +33,7 @@ namespace MemeCreator.API.Services
             // Remove data URL prefix if present
             if (imageData.Contains(","))
             {
-                imageData = imageData.Split(',')[1];
+                imageData = imageData.Split(',').Last();
             }
             
             var imageBytes = Convert.FromBase64String(imageData);
@@ -82,25 +82,6 @@ namespace MemeCreator.API.Services
                     WatermarkPosition = memeRequest.WatermarkPosition
                 };
             }
-            else if (request is MemePreviewRequest previewRequest)
-            {
-                return new MemeConfiguration
-                {
-                    TopText = previewRequest.TopText,
-                    BottomText = previewRequest.BottomText,
-                    FontFamily = previewRequest.FontFamily,
-                    FontSize = previewRequest.FontSize,
-                    TextColor = previewRequest.TextColor,
-                    StrokeColor = previewRequest.StrokeColor,
-                    StrokeWidth = previewRequest.StrokeWidth,
-                    TextAlign = previewRequest.TextAlign,
-                    Padding = previewRequest.Padding,
-                    AllCaps = previewRequest.AllCaps,
-                    WatermarkImage = previewRequest.WatermarkImage,
-                    WatermarkPosition = previewRequest.WatermarkPosition
-                };
-            }
-
             return new MemeConfiguration();
         }
 

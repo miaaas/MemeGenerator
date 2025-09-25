@@ -28,11 +28,7 @@ export const useMemeGenerator = () => {
   const [selectedConfigId, setSelectedConfigId] = useState(null);
   const fileInputRef = useRef(null);
 
-  const fontFamilies = [
-    'Liberation Sans', 'Liberation Sans Narrow', 'Liberation Serif', 'Liberation Mono',
-    'DejaVu Sans', 'DejaVu Serif', 'DejaVu Sans Mono',
-    'FreeSans', 'FreeSerif', 'FreeMono'
-  ];
+  const [fontFamilies, setFontFamilies] = useState([]);
 
   const textAlignOptions = [
     { value: 'center', label: 'Center' },
@@ -165,6 +161,16 @@ export const useMemeGenerator = () => {
     }
   };
 
+  const loadAvailableFonts = async () => {
+    try {
+      const response = await axios.get(`${API_BASE_URL}/font/available`);
+      setFontFamilies(response.data);
+    } catch (err) {
+      setError('Error loading fonts: ' + (err.response?.data?.message || err.message));
+      setFontFamilies([]);
+    }
+  };
+
 
   const handleConfigChange = (field, value) => {
     const newConfig = { ...config, [field]: value };
@@ -188,7 +194,7 @@ export const useMemeGenerator = () => {
 
     const reader = new FileReader();
     reader.onload = (e) => {
-      const base64 = e.target.result.split(',')[1];
+      const base64 = e.target.result.split(',').Last();
       handleConfigChange('watermarkImage', base64);
     };
     reader.readAsDataURL(file);
@@ -199,9 +205,10 @@ export const useMemeGenerator = () => {
     setSuccess('');
   };
 
-  // Load saved configs on mount
+  // Load saved configs and fonts on mount
   useEffect(() => {
     loadSavedConfigs();
+    loadAvailableFonts();
   }, []);
 
   // Auto-generate preview when config or image changes

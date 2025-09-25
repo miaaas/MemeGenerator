@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using MemeCreator.API.Data;
 using MemeCreator.API.Services;
 using Microsoft.AspNetCore.Http.Features;
-using Microsoft.AspNetCore.Server.IIS;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,12 +20,6 @@ builder.Services.AddScoped<MemeCreator.API.Services.Core.IFontService, MemeCreat
 builder.Services.AddScoped<MemeCreator.API.Services.Core.ITextOverlayService, MemeCreator.API.Services.Core.TextOverlayService>();
 builder.Services.AddScoped<MemeCreator.API.Services.Core.IWatermarkService, MemeCreator.API.Services.Core.WatermarkService>();
 
-
-// Configure request size limits
-builder.Services.Configure<IISServerOptions>(options =>
-{
-    options.MaxRequestBodySize = 100 * 1024 * 1024; // 100MB
-});
 
 builder.Services.Configure<FormOptions>(options =>
 {
